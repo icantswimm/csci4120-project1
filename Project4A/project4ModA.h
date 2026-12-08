@@ -33,97 +33,89 @@ struct student_record {
 struct student_record *sharred_buffer[BUFFER_SIZE];
 
 void* producer(void *arg){
-
     struct student_record* next_record;
+
     int i=0;
     int in=0;
     while(true){
-        /*
-        =================================
-        Remainder Section
-        =================================
-        */
-        //produce an item
-        next_record=(struct student_record*)malloc(sizeof(struct student_record));
-        //initialize the item
-        next_record->student_ID=i++;
 
-        //wait if buffer is full
+        // Remainder Section
+
+        // produce an item
+        next_record = (struct student_record*)malloc(sizeof(struct student_record));
+
+        // initialize the item
+        next_record->student_ID = i++;
+
+        // wait if buffer is full
         while(count==BUFFER_SIZE){
-            //sleep for sometime to avoid busy wait
-            sleep(1);
+            sleep(1); // sleep for sometime to avoid busy wait
         }
         
-        //place new item in the shared buffer
-        sharred_buffer[in]=next_record;
-        //increment in
-        in = (in+1)%BUFFER_SIZE;
+        // place new item in the shared buffer
+        sharred_buffer[in] = next_record;
 
-        /*
-        =================================
-        Entry Section
-        =================================
-        */
+        // increment in
+        in = (in+1) % BUFFER_SIZE;
+
+        // Entry Section
 
         /*
         ToDo1: Aquire the lock using compare and swap atomic instruction.
         Also, if a thread fails to aquire the lock, sleep for 1 second (i.e., sleep(1))
         to avoid busy waiting.
         */
-       while (!__sync_bool_compare_and_swap(&lock, 0, 1)){
-        sleep(1);
-       }
 
-        /*
-        =================================
-        Critical Section
-        =================================
-        */
+        while (!__sync_bool_compare_and_swap(&lock, 0, 1)){
+            sleep(1);
+        }
 
-        //increment count
-        ++count;
+        // End  ToDo1
+
+        // Critical Section
+        
+        ++count; // increment count
 
         printf("Producer placed record of student %d in the shared buffer\n", next_record->student_ID);
 
-        /*
-        =================================
-        Exit Section
-        =================================
-        */
+        // Exit Section
 
         /*
         ToDo3: Release the lock
         */
-       lock = 0;
 
-        //sleep(1);
+        lock = 0;
+
+        // End ToDo3
+
+        // sleep(1);
         
     }
     
     
 }
 
-void* consumer(void *arg){
+void* consumer(void *arg) {
     struct student_record* pick_record;
-    int out=0;
+    int out = 0;
+
     while (true){
         /*
         =================================
         Remainder Section
         =================================
         */
-        //wait if shared buffer is empty
+
+        // wait if shared buffer is empty
         while(count==0){
-            //sleep for sometime to avoid busy wait
-            sleep(1);
+            sleep(1); // sleep for sometime to avoid busy wait
         }
         
+        // retrieve a record
+        pick_record = sharred_buffer[out];
 
-        
-        //retrieve a record
-        pick_record=sharred_buffer[out];
-        //increment out
-        out=(out+1)%BUFFER_SIZE;
+        // increment out
+        out = (out+1) % BUFFER_SIZE;
 
         /*
         =================================
@@ -136,17 +128,18 @@ void* consumer(void *arg){
         Also, if a thread fails to aquire the lock, sleep for 1 second (i.e., sleep(1))
         to avoid busy waiting.
         */
-        while (!__sync_bool_compare_and_swap(&lock, 0, 1)){
-        sleep(1);
-       }
+
+        while (!__sync_bool_compare_and_swap(&lock, 0, 1)) {
+            sleep(1);
+        }
+
         /*
         =================================
         Critical Section
         =================================
         */
 
-        //decrement count
-        --count;
+        --count; // decrement count
 
         /*
         =================================
@@ -157,17 +150,18 @@ void* consumer(void *arg){
         /*
         ToDo4: Release the lock
         */
-       lock = 0;
+
+        lock = 0;
 
         /*
         =================================
         Remainder Section
         =================================
         */
-        //consume the retrieved item
+
+        // consume the retrieved item
         printf("Consumer picked record of student %d from the shared buffer\n", pick_record->student_ID);
         free(pick_record);
-        
     }
     
 }
