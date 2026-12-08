@@ -16,7 +16,6 @@
 int lock = 0;
 int count = 0;
 bool waiting[THRD_COUNT];
-int key;
 
 int IDs[THRD_COUNT] = {0, 1};
 
@@ -34,9 +33,11 @@ void* producer(void *arg) {
 
     struct student_record* next_record;
 
+    int next_ID;
+    int key;
+
     int i = 0;
     int in = 0;
-    int next_ID;
     while(true){
 
         // Remainder Section
@@ -76,6 +77,8 @@ void* producer(void *arg) {
         ++count; // increment count
         printf("Producer placed record of student %d in the shared buffer\n", next_record->student_ID);
 
+        //sleep(1);
+
         // ToDo4: implement Exit Section for producer
         
         next_ID = (my_ID + 1) % THRD_COUNT; // step through thread ids
@@ -101,8 +104,10 @@ void* consumer(void *arg){
 
     struct student_record* pick_record;
 
-    int out = 0;
     int next_ID;
+    int key;
+
+    int out = 0;
     while (true){
         // Remainder Section
 
